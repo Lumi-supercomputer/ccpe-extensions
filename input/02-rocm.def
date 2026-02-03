@@ -1,0 +1,28 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/01-python.sif
+
+%appinstall rocm
+
+zypper -n --no-gpg-checks install https://repo.radeon.com/amdgpu-install/6.4.2.1/sle/15.6/amdgpu-install-6.4.60402-1.noarch.rpm  
+zypper -n --no-gpg-checks install rocm
+
+cat >$(getenvfile) <<EOF
+export ROCM_PATH=/opt/rocm
+EOF
+
+cat >/etc/ld.so.conf.d/30-rocm-llvm.conf <<EOF
+/opt/rocm/lib/llvm/lib
+EOF
+
+ldconfig
+
+%applabels rocm
+
+VERSION       6.4.2
+VERSION_MAJOR 6
+VERSION_MINOR 4
+VERSION_PATCH 2
+
+%apphelp rocm
+
+Dummy application for ROCm

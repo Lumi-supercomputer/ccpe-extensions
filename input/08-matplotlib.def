@@ -1,0 +1,22 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/07-scipy.sif
+
+%post
+
+module load CrayEnv
+module load buildtools
+module load PrgEnv-gnu
+
+export CC=cc
+export CXX=CC
+export FC=ftn
+
+module load cray-libsci
+module load cray-hdf5-parallel
+
+%appinstall matplotlib
+
+
+export CFLAGS="-O3 -fopenmp"
+export FFLAGS="-O3 -fopenmp"
+pip install matplotlib numba scalene

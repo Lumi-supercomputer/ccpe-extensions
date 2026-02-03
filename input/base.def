@@ -1,0 +1,299 @@
+Bootstrap: localimage
+#From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/ccpe.sif
+From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/ccpe_alfio_sp6.sif
+%files
+
+    /etc/slurm/slurm.conf
+    /opt/cray/xpmem
+
+
+    /opt/cray/pals/1.6                                /opt/cray/pals/1.6
+    /opt/cray/pals/lmod/modulefiles/core/cray-pals    /opt/cray/pe/lmod/modulefiles/core/cray-pals
+    /opt/cray/pals/lmod/modulefiles/core/cray-libpals /opt/cray/pe/lmod/modulefiles/core/cray-libpals
+    /opt/cray/pals/modulefiles/cray-pals              /opt/cray/pe/modulefiles/cray-pals
+    /opt/cray/pals/modulefiles/cray-libpals           /opt/cray/pe/modulefiles/cray-libpals
+
+    # Get libjansson from the system as the version we download with OpenSUSE is an older version
+    # that gives issues with cray-pals
+    /usr/lib64/libjansson.so.4.14.0 
+
+
+%post
+
+
+
+
+echo quit | openssl s_client -showcerts -servername "packages.local" \
+  -connect packages.local:443 > /usr/share/pki/trust/anchors/packages.pem
+/usr/sbin/update-ca-certificates
+
+zypper repos
+#zypper -n --no-gpg-checks addrepo https://download.opensuse.org/distribution/leap/15.6/repo/oss/ oss
+zypper -n --no-gpg-checks addrepo https://download.opensuse.org/repositories/devel:/languages:/perl/SLE_15_SP6/ perl
+
+cat >/usr/bin/makebind <<EOFc0a2d175
+#!bin/bash
+
+opts=\$(getopt -o d:f:r: --long directory:,file:,runtime: -n 'makebind' -- "\$@")
+
+eval set -- "\$opts"
+
+dirbind="/etc/container-bind-dirs.list"
+filebind="/etc/container-bind-files.list"
+runtimebind="/etc/container-bind-runtime.list"
+
+while true; do
+  case "\$1" in
+    -d | --directory )
+      dir="\$2"; mkdir -p \$dir; echo \$dir >> \$dirbind
+      break ;;
+    -f | --file )
+      file="\$2"; mkdir -p \$(dirname \$file); touch \$file; echo \$file >> \$filebind
+      break ;;
+    -r | --runtime )
+      echo \$2 >> \$runtimebind
+      break ;;
+    -- ) shift; break ;;
+    * ) break ;;
+  esac
+done
+EOFc0a2d175
+
+chmod +x /usr/bin/makebind
+
+cat >/usr/bin/getappinfo <<EOFae257d24
+#!/bin/bash
+
+appname=\$1
+key=\$2
+
+labelsfile=\$(eval echo \\\$SCIF_APPLABELS_\$appname)
+if [[ -f \$labelsfile ]]; then
+  if [[  \$(jq -r "has(\"\$key\")" \$labelsfile) == "true" ]]; then
+    jq -r .\$key \$labelsfile
+    exit 0
+  fi
+fi
+
+exit 1
+EOFae257d24
+
+chmod +x /usr/bin/getappinfo
+
+#do before the makebind, otherwise the delete will cancel the "created bind point"
+    # Correct the broken default link for xpmem via /etc/alternatives and make sure
+    # the libraries are in the default search path
+    ln -s /opt/cray/modulefiles/xpmem/2.11.5-1.3_g73ade43320bc /etc/alternatives/cray-xpmem
+    echo "/opt/cray/xpmem/default/lib64" >/etc/ld.so.conf.d/cray-xpmem.conf
+    chmod 644 /etc/ld.so.conf.d/cray-xpmem.conf
+
+    # Put links for pals and put in the search path for shared libraries
+    ln -s /opt/cray/pals/1.6 /opt/cray/pals/default
+    echo "/opt/cray/pals/default/lib" >/etc/ld.so.conf.d/cray-pals.conf
+    chmod 644 /etc/ld.so.conf.d/cray-pals.conf
+
+
+    # Rebuild the cache for ld.so as we have added several conf files in /etc/ld.so.conf.d.
+    /sbin/ldconfig
+
+    /bin/rm -rf /etc/slurm
+    /bin/rm -rf /opt/cray/xpmem
+
+
+
+
+
+makebind -d /pfs
+makebind -d /appl
+makebind -d /project
+makebind -d /flash
+makebind -d /users
+makebind -d /projappl
+makebind -d /scratch
+##makebind -d /opt/AMD
+##makebind -d /opt/cray
+##makebind -d /opt/modulefiles
+##makebind -d /etc/cray
+##makebind -d /etc/cray-pe.d
+##makebind -d /etc/alternatives/cray-xpmem
+
+makebind -f /usr/lib64/pkgconfig/cray-xpmem.pc
+makebind -f /usr/lib64/libcxi.so
+makebind -f /usr/lib64/libcxi.so.1
+makebind -f /usr/lib64/libcxi.so.1.5.0
+makebind -f /usr/lib64/liblustreapi.so
+makebind -f /usr/lib64/liblustreapi.so.1.0.0
+makebind -f /usr/lib64/liblustreapi.so.1
+
+makebind -f /usr/lib64/liblnetconfig.so.4
+makebind -f /usr/lib64/liblnetconfig.so.4.0.0
+
+makebind -r /opt/cray/libfabric/1.22.0
+makebind -r /opt/cray/modulefiles/libfabric
+
+makebind -f /opt/cray/modulefiles/xpmem/2.11.5-1.3_g73ade43320bc
+#makebind -d /opt/cray/xpmem
+
+makebind -f /usr/lib64/libxpmem.a
+makebind -f /usr/lib64/libxpmem.so
+makebind -f /usr/lib64/libxpmem.so.0
+makebind -f /usr/lib64/libxpmem.so.0.0.0
+
+ 
+makebind -r /etc/cray-pe.d/cray-pe-configuration.sh
+
+
+makebind -r /etc/slurm/
+
+# These binds are only used at runtime. The main motivation
+# to include these is for the users that need to use slurm
+# commands inside the container.
+#
+# Another benefit is that it allows to have the
+# username of the owner of the files properly displayed
+# instead of having numeric IDs
+makebind -r /etc/passwd
+makebind -r /usr/lib64/libmunge.so.2
+makebind -r /run/munge
+makebind -r /var/lib/misc
+makebind -r /var/spool
+makebind -r /etc/host.conf
+makebind -r /etc/hosts
+makebind -r /etc/nsswitch.conf
+makebind -r /etc/resolv.conf
+makebind -r /etc/ssl/openssl.cnf
+
+#### Install Slurm if the following option is passed to singularity at build time:
+####
+####   --build-arg install_slurm=true
+####
+###if [[ x{{ install_slurm }} == xtrue ]]; then
+###  zypper -n --no-gpg-checks --no-refresh install --no-recommends slurm-23.02.7
+###  makebind -r /etc/slurm
+###fi
+
+cat >/usr/bin/getenvfile <<EOFd2319763
+#!/bin/bash
+
+if [[ ! -d /etc/container-init.d ]]; then
+  mkdir -p /etc/container-init.d
+  echo "/etc/container-init.d/01-\$1.sh"
+  exit
+fi
+
+highest=\$(cd /etc/container-init.d/; ls 2>/dev/null | awk -F'-' '{print \$1}' | sort -n | tail -1)
+prefix=\$(printf "%02d" \$((highest + 1)))
+
+echo "/etc/container-init.d/\$prefix-\$1.sh"
+EOFd2319763
+
+chmod +x /usr/bin/getenvfile
+
+mkdir -p $(dirname "/etc/container.bashrc")
+cat > "/etc/container.bashrc" <<EOF42e21e26
+  #!/bin/bash
+  
+  # Safegard: do not init if CrayPE and software stack are not binded
+  if [[ ! -d /appl/lumi/modules || ! -d /opt/cray/pe/lmod ]]; then
+    return 0
+  fi
+  
+  if test -z "\${CONTAINER_INIT_DONE:-}"; then
+  
+    unset MODULEPATH
+  
+    unset -f module
+    unset -f ml
+  
+    for prefix in LMOD __LMOD _ModuleTable CRAY PE LUMI EBROOT EBVERSION EBDEVEL; do
+      for var in \$(env | grep ^\$prefix | cut -d '=' -f1) ; do
+        unset "\$var"
+      done
+    done
+  
+    mod_paths="/opt/cray/pe/lmod/modulefiles/core                   \\
+               /opt/cray/pe/lmod/modulefiles/craype-targets/default \\
+               /appl/lumi/modules/SoftwareStack                     \\
+               /appl/lumi/modules/StyleModifiers                    \\
+               /appl/lumi/modules/init-LUMI-SoftwareStack           \\
+               /appl-container/mgmt/modules                         \\
+               /opt/cray/modulefiles"
+  
+    . /opt/cray/pe/lmod/lmod/init/bash
+  
+    MODULEPATH=\$(echo \${mod_paths} | sed "s_  *_:_g")
+  
+    export MODULEPATH
+  
+    init_module_list="craype-x86-rome    \\
+                      craype-network-ofi \\
+                      perftools-base     \\
+                      CrayEnv            \\
+                      xpmem              \\
+                      PrgEnv-cray        \\
+                      init-lumi"
+  
+    LMOD_SYSTEM_DEFAULT_MODULES=\$(echo \${init_module_list} | sed "s_  *_:_g")
+    export LMOD_SYSTEM_DEFAULT_MODULES
+
+    LMOD_PACKAGE_PATH=/appl/lumi/LUMI-SoftwareStack/LMOD
+    LMOD_RC=/appl/lumi/LUMI-SoftwareStack/LMOD/lmodrc.lua
+    LMOD_ADMIN_FILE=/appl/lumi/LUMI-SoftwareStack/LMOD/admin.list
+    LMOD_AVAIL_STYLE='label:<PEhierarchy>:system'
+
+    export LMOD_PACKAGE_PATH LMOD_RC LMOD_ADMIN_FILE LMOD_AVAIL_STYLE
+  
+    module --initial_load --no_redirect restore
+    
+    export CONTAINER_INIT_DONE=1
+  fi
+  
+  if [[ -d /etc/container-init.d && -n "\$(ls -A /etc/container-init.d)" ]]; then
+    for file in /etc/container-init.d/*; do
+      . \$file
+    done
+  fi
+EOF42e21e26
+  
+mkdir -p $(dirname "/etc/ld.so.conf.d/cray-pe.conf")
+cat > "/etc/ld.so.conf.d/cray-pe.conf" <<EOF42e21e26
+/opt/cray/pe/lib64
+/opt/cray/pe/lib64/cce
+EOF42e21e26
+
+mkdir -p $(dirname "/etc/ld.so.conf.d/cray-xpmem.conf")
+cat > "/etc/ld.so.conf.d/cray-xpmem.conf" <<EOF42e21e26
+/opt/cray/xpmem/default/lib64
+EOF42e21e26
+
+%environment
+
+action="${0##*/}"
+file="/etc/container.bashrc"
+
+case "${action}" in
+shell)
+  if [ "${SINGULARITY_SHELL:-}" = "/bin/bash" ]; then
+    set -- --noprofile --rcfile $file
+  elif test -z "${SINGULARITY_SHELL:-}"; then
+    export SINGULARITY_SHELL=/bin/bash
+    set -- --noprofile --rcfile $file
+  fi
+;;
+exec)
+  export BASH_ENV="$file"
+  set -- /bin/bash --noprofile --norc -c "exec $(/usr/bin/printf " %q" "$@")"
+;;
+run)
+  if test -x "/.singularity.d/runscript" || test -n "${SINGULARITY_APPNAME:-}"; then
+    function exec {
+      export BASH_ENV="$file"
+      unset -f exec
+      exec /bin/bash --noprofile --norc -c "exec $(/usr/bin/printf " %q" "$@")"
+    }
+  else
+    set -- /bin/bash --noprofile --rcfile $file
+  fi
+esac
+
+

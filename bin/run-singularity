@@ -1,0 +1,9 @@
+#!/bin/bash
+export MPICH_GPU_SUPPORT_ENABLED=1
+siffile=$1; shift
+
+binds=$(singularity exec -B"/etc/slurm/slurm.conf " $siffile bash -c 'cat /etc/container-bind-*.list' | paste -s -d ',')
+
+echo $binds
+
+singularity exec -B$binds $siffile "$@"
