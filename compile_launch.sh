@@ -5,8 +5,8 @@
 ########################################################
 
 #SBATCH --job-name=test
-#SBATCH --account=project_462000008
-#SBATCH --partition=largemem
+#SBATCH --account=project_46XXXXXXX
+#SBATCH --partition=standard
 #SBATCH --time=08:00:00                   
 #SBATCH --nodes=1                        
 #SBATCH --mem=0

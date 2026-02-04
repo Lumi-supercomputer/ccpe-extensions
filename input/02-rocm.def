@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/01-python.sif
+From: ../output/01-python.sif
 
 %appinstall rocm
 

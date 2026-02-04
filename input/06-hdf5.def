@@ -1,5 +1,6 @@
 Bootstrap: localimage
-From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/05-pytorch.sif
+From: ../output/05-pytorch.sif
+
 %post
 
 zypper -n --no-gpg-checks install -y tar
