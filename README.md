@@ -11,8 +11,8 @@ The presented workflow uses a [container with the Cray Programming Environment (
     `git clone https://github.com/Lumi-supercomputer/ccpe-extensions.git`
    
 2. Specify your LUMI project in the [`compile_launch.sh`](https://github.com/Lumi-supercomputer/ccpe-extensions/blob/main/compile_launch.sh) script.
-3. (Optional) Define your custom `.def` file(s). The script builds the `base.def` image first and then builds the enumerated `.def` files one by one. If you define custom containers, the same naming convention must be followed (for example by naming your def file `01-custom-environment.def`).
-4. Launch the [`compile_launch.sh`](https://github.com/Lumi-supercomputer/ccpe-extensions/blob/main/compile_launch.sh) script:\
+3. Define your custom `.def` file(s). The script builds the `base.def` image first and then builds the enumerated `.def` files one by one. If you define custom containers, the same naming convention must be followed (for example by naming your def file `01-custom-environment.def`). You can use the provided examples as basis and/or inspiration for your own `.def`. The purpose of this method is to allow you to use cray compilers and libraries in building your software inside the containers. If you look at the example `.def`, you can notice that to build the software in this container we load PrgEnv-gnu module. it is possible to load PrgEnv-cray instead. Be consistent in all the steps of the build, if you mix gnu with cray, you can run into issues (e.g. 2 different versions of cray mpich linked, which makes the mpi broken). Remove extra not-needed `.def`. Do not modify the `base.def`.
+4. Launch the [`compile_launch.sh`](https://github.com/Lumi-supercomputer/ccpe-extensions/blob/main/compile_launch.sh) script:
    
     `sbatch compile_launch.sh`
    
