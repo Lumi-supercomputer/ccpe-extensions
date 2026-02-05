@@ -1,7 +1,0 @@
-XPMEM_MODULE=`module --loc --redirect show xpmem`
-XPMEM_PKG_FILE="cray-xpmem"
-XPMEM_PKG_PATH=`pkg-config --variable=pcfiledir $XPMEM_PKG_FILE`
-XPMEM_PATH=`pkg-config --variable=prefix $XPMEM_PKG_FILE`
-XPMEM_LIB_PATH=`pkg-config --variable=libdir $XPMEM_PKG_FILE`
-export SINGULARITY_BIND="$SINGULARITY_BIND,$XPMEM_MODULE,${XPMEM_PKG_PATH}/${XPMEM_PKG_FILE}.pc,$XPMEM_PATH"
-export SINGULARITYENV_LD_LIBRARY_PATH="$SINGULARITYENV_LD_LIBRARY_PATH:$XPMEM_LIB_PATH"
