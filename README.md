@@ -23,7 +23,7 @@ Launch the built containers with the included [`run-singularity`](https://github
 
     ./bin/run-singularity output/01-python.sif bash
     
-This will ensure that all bindings are set correctly.
+**This is important to ensure that all bindings are set correctly.**
 ## CPE Container License
 By using the CPE container, or any container built on top of it, you agree to the license: https://downloads.hpe.com/pub/softlib2/software1/doc/p1796552785/v113125/eula-en.html
 
