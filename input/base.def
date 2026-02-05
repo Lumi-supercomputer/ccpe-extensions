@@ -172,6 +172,17 @@ makebind -r /etc/ssl/openssl.cnf
 ###  makebind -r /etc/slurm
 ###fi
 
+cat > /etc/bash.bashrc.local <<EOF456789
+if [ -z "${SLURM_PROCID}" -o "${SLURM_PROCID}" = "0" ]; then
+   printf "\nWelcome to the CPE container.\n"
+   printf "By using it you agree to the license https://downloads.hpe.com/pub/softlib2/software1/doc/p1796552785/v113125/eula-en.html\n\n"
+fi
+if [ -z "${SLURM_PROCID}" ]; then
+   printf "List of current modules:\n" && module list
+fi
+
+EOF456789
+
 cat >/usr/bin/getenvfile <<EOFd2319763
 #!/bin/bash
 
