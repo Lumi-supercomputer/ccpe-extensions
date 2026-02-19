@@ -1,6 +1,5 @@
 Bootstrap: localimage
-#From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/ccpe.sif
-From: /pfs/lustrep1/scratch/project_462000008/evitali/ccpe25.03sp6/output/ccpe_alfio_sp6.sif
+From: /appl/local/containers/ccpe-extensions-baseimages/cpe-25.03-SP6.sif
 %files
 
     /etc/slurm/slurm.conf
@@ -143,7 +142,7 @@ makebind -f /usr/lib64/libxpmem.so.0.0.0
 makebind -r /etc/cray-pe.d/cray-pe-configuration.sh
 
 
-makebind -r /etc/slurm/
+makebind -d /etc/slurm/
 
 # These binds are only used at runtime. The main motivation
 # to include these is for the users that need to use slurm

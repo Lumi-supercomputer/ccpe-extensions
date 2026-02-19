@@ -1,11 +1,6 @@
 Bootstrap: localimage
 From: ../output/base.sif
 
-%files
-
-/etc/slurm/slurm.conf
-
-
 
 %appinstall python
 
