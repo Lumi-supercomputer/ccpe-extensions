@@ -1,3 +1,6 @@
+> [!WARNING]
+> This is still experimental and requires further testing. Please create issues if you observe any problems.
+
 # CCPE Extensions
 This repository provides a workflow for building containers directly on LUMI to create custom environments for jobs on the LUMI supercomputer. This approach is intended to serve advanced users who want full control over their environment, for example, to build a container that contains both AI and classical HPC software, and who are familiar with building containers.
 > [!WARNING]  
