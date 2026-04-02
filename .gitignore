@@ -1,2 +1,4 @@
 slurm*
 output/*
+tmp/*
+temp/*

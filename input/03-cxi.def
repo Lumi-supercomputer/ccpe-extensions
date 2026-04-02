@@ -1,0 +1,111 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/02-rocm.sif
+
+%post
+
+#module load CrayEnv
+#module load buildtools
+
+module load PrgEnv-gnu
+
+export CC=cc
+export CXX=CC
+export FC=ftn
+
+
+    zypper install -y --force-resolution libnl3-devel
+    zypper install -y automake libconfig-devel libuv-devel  libyaml-devel  libnuma-devel fuse-devel 
+
+
+
+    mkdir -p /opt/container/cxi
+
+
+    export CXI_BASEDIR=/opt/container/cxi
+    export PREFIX_CXI=${CXI_BASEDIR}/install_cxi # installation directory
+    export LIBCXI_DIR=${CXI_BASEDIR}/libcxi
+   
+    ROCM_PATH=/opt/rocm
+    GPU_INCLUDE="-I$ROCM_PATH/include"
+
+    export CFLAGS="-g -O -Wno-error=maybe-uninitialized -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export CPPFLAGS="-I$PREFIX_CXI/include $GPU_INCLUDE"
+    export CXXFLAGS="-g -O -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export FCFLAGS="-O -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export LDFLAGS="-g -O -L$PREFIX_CXI/lib -L$ROCM_PATH/lib"
+
+
+
+
+
+    rm -rf $PREFIX_CXI
+    
+    mkdir -p $LIBCXI_DIR
+    mkdir -p $PREFIX_CXI
+    
+
+    cd $LIBCXI_DIR
+    wget https://github.com/hyperrealm/libconfig/releases/download/v1.7.3/libconfig-1.7.3.tar.gz
+    tar xvf libconfig-1.7.3.tar.gz
+    cd libconfig-1.7.3/
+    ./configure --prefix=$PREFIX_CXI 2>&1
+    make -j install 2>&1 
+    
+    cd $LIBCXI_DIR
+    wget https://github.com/libuv/libuv/archive/refs/tags/v1.52.0.tar.gz -O libuv-1.52.0.tar.gz
+    tar xvf libuv-1.52.0.tar.gz
+    cd libuv-1.52.0/
+    ./autogen.sh
+    ./configure --prefix=$PREFIX_CXI 2>&1 
+    make -j install 2>&1
+    
+    cd $LIBCXI_DIR
+    wget https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V3-6-0.tar.gz -O lm-sensors-3-6-0.tar.gz
+    tar xvf lm-sensors-3-6-0.tar.gz
+    cd lm-sensors-3-6-0/
+    make CC=$CC 2>&1 
+    make CC=$CC PREFIX=$PREFIX_CXI install 2>&1 
+   
+
+
+
+
+    SHS_VERSION=12.0.2
+    
+    cd $LIBCXI_DIR
+    wget https://github.com/HewlettPackard/shs-cxi-driver/archive/refs/tags/release/shs-${SHS_VERSION}.tar.gz -O shs-cxi-driver-${SHS_VERSION}.tar.gz
+    tar xvf shs-cxi-driver-${SHS_VERSION}.tar.gz
+    mkdir -p $PREFIX_CXI/include
+    cp -r shs-cxi-driver-release-shs-${SHS_VERSION}/include/uapi $PREFIX_CXI/include
+    
+
+    cd $LIBCXI_DIR
+    wget https://github.com/HewlettPackard/shs-cassini-headers/archive/refs/tags/release/shs-${SHS_VERSION}.tar.gz -O shs-cassini-headers-${SHS_VERSION}.tar.gz
+    tar xvf shs-cassini-headers-${SHS_VERSION}.tar.gz
+    mkdir -p cassini-headers
+    cd cassini-headers
+    ln -s ../shs-cassini-headers-release-shs-${SHS_VERSION} install # solve hard-coded path
+    cp -r install/include $PREFIX_CXI/
+    
+    
+    cd $LIBCXI_DIR
+    wget https://github.com/HewlettPackard/shs-libcxi/archive/refs/tags/release/shs-${SHS_VERSION}.tar.gz -O shs-libcxi-${SHS_VERSION}.tar.gz
+    tar xvf shs-libcxi-${SHS_VERSION}.tar.gz
+    cd shs-libcxi-release-shs-${SHS_VERSION}
+    ./autogen.sh 
+    CPPFLAGS="$CPPFLAGS -D __HIP_PLATFORM_HCC__ -D __HIP_PLATFORM_AMD__" ./configure --prefix=$PREFIX_CXI --with-systemdsystemunitdir=$PREFIX_CXI/lib/systemd --with-udevrulesdir=$PREFIX_CXI/lib/udev 2>&1 | tee configure.log
+    make install 
+
+
+
+
+
+
+
+
+%environment
+    export CXI_BASEDIR=/opt/container/cxi/
+    export PREFIX_CXI=${CXI_BASEDIR}/install_cxi # installation directory
+    export LIBCXI_DIR=${CXI_BASEDIR}/libcxi
+    export LD_LIBRARY_PATH=${PREFIX_CXI}/lib:${LD_LIBRARY_PATH}
+    export PKG_CONFIG_PATH=$PREFIX_CXI/lib/pkgconfig:$PKG_CONFIG_PATH

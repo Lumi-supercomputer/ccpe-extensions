@@ -117,9 +117,9 @@ makebind -d /scratch
 ##makebind -d /etc/alternatives/cray-xpmem
 
 makebind -f /usr/lib64/pkgconfig/cray-xpmem.pc
-makebind -f /usr/lib64/libcxi.so
-makebind -f /usr/lib64/libcxi.so.1
-makebind -f /usr/lib64/libcxi.so.1.5.0
+#makebind -f /usr/lib64/libcxi.so           ###we will build our own cxi this container.
+#makebind -f /usr/lib64/libcxi.so.1
+#makebind -f /usr/lib64/libcxi.so.1.5.0
 makebind -f /usr/lib64/liblustreapi.so
 makebind -f /usr/lib64/liblustreapi.so.1.0.0
 makebind -f /usr/lib64/liblustreapi.so.1
@@ -127,8 +127,8 @@ makebind -f /usr/lib64/liblustreapi.so.1
 makebind -f /usr/lib64/liblnetconfig.so.4
 makebind -f /usr/lib64/liblnetconfig.so.4.0.0
 
-makebind -r /opt/cray/libfabric/1.22.0
-makebind -r /opt/cray/modulefiles/libfabric
+#makebind -r /opt/cray/libfabric/1.22.0
+#makebind -r /opt/cray/modulefiles/libfabric
 
 makebind -f /opt/cray/modulefiles/xpmem/2.11.5-1.3_g73ade43320bc
 #makebind -d /opt/cray/xpmem
@@ -137,8 +137,8 @@ makebind -f /usr/lib64/libxpmem.a
 makebind -f /usr/lib64/libxpmem.so
 makebind -f /usr/lib64/libxpmem.so.0
 makebind -f /usr/lib64/libxpmem.so.0.0.0
+makebind -f /usr/include/xpmem.h
 
- 
 makebind -r /etc/cray-pe.d/cray-pe-configuration.sh
 
 

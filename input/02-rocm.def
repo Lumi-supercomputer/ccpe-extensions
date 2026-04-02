@@ -3,7 +3,8 @@ From: ../output/01-python.sif
 
 %appinstall rocm
 
-zypper -n --no-gpg-checks install https://repo.radeon.com/amdgpu-install/6.4.2.1/sle/15.6/amdgpu-install-6.4.60402-1.noarch.rpm  
+#zypper -n --no-gpg-checks install https://repo.radeon.com/amdgpu-install/6.4.2.1/sle/15.6/amdgpu-install-6.4.60402-1.noarch.rpm  
+zypper -n --no-gpg-checks install https://repo.radeon.com/amdgpu-install/7.0.3/sle/15.6/amdgpu-install-7.0.3.70003-1.noarch.rpm  
 zypper -n --no-gpg-checks install rocm
 
 cat >$(getenvfile) <<EOF
@@ -18,10 +19,10 @@ ldconfig
 
 %applabels rocm
 
-VERSION       6.4.2
-VERSION_MAJOR 6
-VERSION_MINOR 4
-VERSION_PATCH 2
+VERSION       7.0.3
+VERSION_MAJOR 7
+VERSION_MINOR 0
+VERSION_PATCH 3
 
 %apphelp rocm
 

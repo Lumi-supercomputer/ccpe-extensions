@@ -1,0 +1,99 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/03-cxi.sif
+
+%post
+
+#module load CrayEnv
+#module load buildtools
+
+module load PrgEnv-gnu
+
+export CC=cc
+export CXX=CC
+export FC=ftn
+
+    ls /opt
+    ls /opt/container
+    ls /opt/container/cxi
+    ls /opt/container/cxi/install_cxi
+    ls $PREFIX_CXI
+
+    zypper install -y bzip2 libcurl-devel
+
+    mkdir -p /opt/container/libfabric
+
+    ls /opt
+    ls /opt/container
+    ls /opt/container/cxi
+    ls $PREFIX_CXI
+
+
+    echo $CXI_BASEDIR
+    echo $PREFIX_CXI
+    echo $LIBCXI_DIR
+   
+    ROCM_PATH=/opt/rocm
+    GPU_INCLUDE="-I$ROCM_PATH/include"
+
+    export FABRIC_BASEDIR=/opt/container/libfabric
+    export PREFIX_LIBFABRIC=$FABRIC_BASEDIR/install_libfabric # installation directory
+    export LIBFABRIC_DIR=$FABRIC_BASEDIR/libfabric
+
+    export CFLAGS="-g -O -Wno-error=maybe-uninitialized -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export CPPFLAGS="-I$PREFIX_CXI/include $GPU_INCLUDE"
+    export CXXFLAGS="-g -O -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export FCFLAGS="-O -I$PREFIX_CXI/include $GPU_INCLUDE"
+    export LDFLAGS="-g -O -L$PREFIX_CXI/lib -L$ROCM_PATH/lib"
+
+
+    rm -rf $PREFIX_LIBFABRIC
+    
+    mkdir -p $PREFIX_LIBFABRIC
+    mkdir -p $LIBFABRIC_DIR
+    
+    export PKG_CONFIG_PATH=$PREFIX_LIBFABRIC/lib/pkgconfig:$PKG_CONFIG_PATH
+
+    cd $LIBFABRIC_DIR
+    wget https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-20240915.tar.gz
+    tar xvf json-c-0.18-20240915.tar.gz
+    cd json-c-json-c-0.18-20240915
+    mkdir build
+    cd build
+    cmake -DCMAKE_INSTALL_PREFIX=$PREFIX_LIBFABRIC -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release .. 
+    make install 
+
+
+
+
+
+    XPMEM_ROOT=$(pkg-config --variable=libdir cray-xpmem)
+    XPMEM_LIBFABRIC="--enable-xpmem=${XPMEM_ROOT}"
+
+
+    echo "##################################"
+    echo "ls of the PREFIX_CXI folder"
+    ls $PREFIX_CXI
+
+    echo $PKG_CONFIG_PATH
+    ls $PREFIX_LIBFABRIC/lib/pkgconfig
+
+
+    cd $LIBFABRIC_DIR
+    VER=2.4.0
+    wget https://github.com/ofiwg/libfabric/releases/download/v${VER}/libfabric-${VER}.tar.bz2
+    tar xvf libfabric-${VER}.tar.bz2
+    cd libfabric-${VER}
+    ./configure --enable-shm --enable-lnx --prefix=$PREFIX_LIBFABRIC --enable-cxi=$PREFIX_CXI ${GPU_LIBFABRIC} --with-json-c=$PREFIX_LIBFABRIC --disable-sockets --disable-udp --disable-verbs --disable-rxm --disable-mrail --disable-rxd --disable-tcp --disable-usnic --disable-efa --disable-psm2 --disable-psm3 --disable-opx ${XPMEM_LIBFABRIC}
+    make -j 10 install
+
+
+
+
+%environment
+
+    export FABRIC_BASEDIR=/opt/container/libfabric
+    export PREFIX_LIBFABRIC=$FABRIC_BASEDIR/install_libfabric # installation directory
+    export PATH=${PREFIX_LIBFABRIC}/bin:${PATH}
+    export LD_LIBRARY_PATH=${PREFIX_LIBFABRIC}/lib:${LD_LIBRARY_PATH}
+    export PKG_CONFIG_PATH=$PREFIX_LIBFABRIC/lib/pkgconfig:$PKG_CONFIG_PATH
+
