@@ -1,0 +1,6 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/09-ofiplugin.sif
+
+%post
+
+pip install h5py

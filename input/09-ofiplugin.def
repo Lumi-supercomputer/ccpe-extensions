@@ -1,0 +1,59 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/08-hwloc.sif
+
+%appinstall hpe-cxi-plugin
+
+
+
+module load CrayEnv
+module load buildtools
+module load PrgEnv-gnu
+module load cray-libsci
+module load cray-hdf5-parallel
+module load craype-x86-trento
+
+export CC=cc
+export CXX=CC
+export FC=ftn
+
+export ROCM_PATH=/opt/rocm
+ls $ROCM_PATH
+
+  git clone https://github.com/aws/aws-ofi-nccl /opt/cxi-plugin-aws-src 
+  cd /opt/cxi-plugin-aws-src 
+#  git checkout v1.18.0
+  ./autogen.sh 
+  ./configure --with-rocm=${ROCM_PATH} --prefix=/opt/cxi-plugin-aws --with-rccl=${ROCM_PATH} --with-libfabric=${PREFIX_LIBFABRIC} 
+  make -j install
+  cd / 
+  rm -rf /opt/cxi-plugin-aws-src
+
+#  makebind -r /run/cxi
+
+##  git clone -b 2.27.7-1-cscs-tuner https://github.com/jpcoles-cscs/nccl /opt/mybuild ; \
+##  cd /opt/mybuild/ext-tuner/example ; \
+##  make ; \
+##  \
+##  mkdir /opt/rccl-tuner ; \
+##  mv libnccl-tuner-example.so nccl_tuner.conf /opt/rccl-tuner ; \
+##  cd / ; rm -rf /opt/mybuild
+##
+##
+##  makebind -f /opt/amdgpu/share/libdrm/amdgpu.ids 
+###ENV NCCL_TUNER_CONFIG_FILE=/opt/rccl-tuner/nccl_tuner.conf
+###ENV NCCL_TUNER_PLUGIN=/opt/rccl-tuner/libnccl-tuner-example.so
+###ENV LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/opt/rccl-tuner"
+
+
+##aws_ofi_rccl_repo: "https://github.com/ROCm/aws-ofi-rccl"
+##aws_ofi_rccl_commit: "6dae1b0"
+##aws_ofi_rccl_version: "1.4.0-1"
+
+#git clone https://github.com/ROCm/aws-ofi-rccl /opt/cxi-plugin-src
+#cd /opt/cxi-plugin-src
+#git checkout 6dae1b0
+#./autogen.sh
+#./configure --with-libfabric=/opt/cray/libfabric/1.22.0/ --enable-trace --disable-tests --prefix=/opt/cxi-plugin
+#make -j $(nproc) install
+#cd /
+#rm -rf /opt/cxi-plugin-src

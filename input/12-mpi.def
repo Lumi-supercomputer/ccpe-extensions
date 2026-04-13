@@ -1,0 +1,21 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/11-vision.sif
+
+%post
+
+
+
+    mkdir -p /opt/container/mpich
+    export MPICH_INSTALLDIR=/opt/container/mpich
+
+
+
+ wget https://www.mpich.org/static/downloads/5.0.0/mpich-5.0.0.tar.gz
+  tar -xzf mpich-5.0.0.tar.gz 
+  cd mpich-5.0.0/
+  XPMEM_ROOT=$(pkg-config --variable=libdir cray-xpmem)
+  ./configure --enable-fast=O3 --enable-threads=multiple  --with-device=ch4:ofi --with-hip=$ROCM_PATH --with-libfabric=$PREFIX_LIBFABRIC --with-xpmem=$XPMEM_ROOT --without-cuda --without-ucx  CC=gcc-14 CXX=g++-14 --with-pmi=/opt/cray/pe/pmi/default --with-hip-sm=gfx90a --prefix=$MPICH_INSTALLDIR
+  make -j 40 install
+
+%environment
+    export MPICH_INSTALLDIR=/opt/container/mpich

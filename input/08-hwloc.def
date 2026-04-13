@@ -1,0 +1,13 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/05-pytorch.sif
+
+%post 
+
+#zypper rr `zypper lr | grep amdgpu-proprietary | awk '{print $1}'`
+#zypper rr `zypper lr | grep amdgpu-src | awk '{print $1}'`
+#zypper rr `zypper lr | grep amdgpu | awk '{print $1}'`
+
+zypper install -y vim hwloc hwloc-devel strace
+
+
+

@@ -1,0 +1,20 @@
+Bootstrap: localimage
+From: /pfs/lustrep1/scratch/project_462000008/evitali/container_gregorrepo/ccpe-extensions/output/10-h5py.sif
+
+%post
+
+module load CrayEnv
+module load buildtools
+module load PrgEnv-gnu
+
+export CC=cc
+export CXX=CC
+export FC=ftn
+
+module load cray-libsci
+
+pip install torchvision==0.25.0+rocm7.0 torchaudio==2.10.0+rocm7.0 --extra-index-url https://download.pytorch.org/whl/rocm7.0/
+pip install timm
+pip install tokenizers
+pip install transformers
+pip install psutil
